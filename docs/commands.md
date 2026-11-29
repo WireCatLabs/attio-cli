@@ -2692,7 +2692,7 @@ attio activities create <kind> [options]
 
 **Returns:** crm activity write — operation_id, stored, activity, untrusted; every field: attio commands info activities create
 
-**Example:** `attio work activities create comment --subject deal:12 --text "Example: asked for a discount"`, `attio work activities create task --subject deal:12 --title "Example: call back" --due 2026-12-01T10:00`
+**Example:** `attio work activities create comment --subject deal:12 --text "Example: asked for a discount"`, `attio work activities create task --subject deal:12 --title "Example: call back" --due 2026-12-01T10:00`, `attio work activities create comment --subject person:7 --text "Example: a note on the call"`
 
 ### `attio activities close`
 
