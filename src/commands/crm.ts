@@ -1,4 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
+import { annotate, metaOf } from "@wirecat/cli-base/commands"
 import { retrying } from "@wirecat/cli-base/http"
 import {
   addCrmCommands,
@@ -10,6 +11,7 @@ import {
   openAppStore,
   openCrmStore,
   outputFor,
+  overrideSharedContract,
   Pacer,
   pacePathFor,
   recalledAccount,
@@ -113,5 +115,17 @@ export const crmCommands = (): Command[] => {
     writes: crmManifestWriteCapabilities(SOURCE, API.manifest, ACTIVITIES),
     account: CRM_ACCOUNT,
   })
+  const create = holder.commands
+    .find((one) => one.name() === "activities")
+    ?.commands.find((one) => one.name() === "create")
+  if (create)
+    overrideSharedContract(create, "Attio keeps a comment as a note: an agent asks for a note.", (one) =>
+      annotate(one, {
+        examples: [
+          ...(metaOf(one).examples ?? []),
+          `${IDENTITY.command} work activities create comment --subject person:7 --text "Example: a note on the call"`,
+        ],
+      }),
+    )
   return [...holder.commands]
 }
