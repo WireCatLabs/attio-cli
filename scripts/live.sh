@@ -8,7 +8,7 @@
 # Needs: for the deal checks, at least one deal with a person or a company on it (without deals they are skipped)
 # Needs: for the meeting check, meeting:read-write and call_recording:read-write on the token (without them it is told)
 # Needs: record_permission:read-write on the token, for a deal and a person named "WireCat live test" it makes,
-# changes and deletes, also when a step fails
+# changes and deletes by the ids it recorded, also when a step fails. Ones an earlier run left are listed, never deleted
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
@@ -105,48 +105,40 @@ echo "deals: $deals"
 
 # The write round trip. A run without a terminal refuses `ask`, so each write here confirms with --yes.
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
-# Found again by the run's stamp, not by the id a create answered: an answer lost after Attio made the record leaves
-# no id to delete.
-sweep() {
+# What this run made, by the id each create answered. A failed run deletes these ids and nothing else: a record whose
+# create answer was lost has no id here, so it stays, and the next run lists it for the owner.
+made_note="" made_task="" made_meeting="" made_person="" deal_id=""
+# Records an earlier run left, listed and never deleted: only the owner decides about them.
+leftovers() {
   local object=$1 filter=$2 found
   if ! found=$("${cli[@]}" live api objects-records-query --object "$object" --body "{\"filter\":$filter}" \
     --json 2>&1); then
-    echo "live: could not look for $object left by this run: ${found:0:300}" >&2
+    echo "live: could not look for $object left by an earlier run: ${found:0:300}" >&2
     return 0
   fi
-  printf '%s' "$found" |
-    node -e 'for (const one of JSON.parse(require("fs").readFileSync(0, "utf8")).item?.data ?? []) console.log(one.id.record_id)' |
-    while read -r id; do
-      "${cli[@]}" live api objects-records-delete --object "$object" --record-id "$id" --yes --json >/dev/null 2>&1 || true
-    done
+  printf '%s' "$found" | node -e '
+    const ids = (JSON.parse(require("fs").readFileSync(0, "utf8")).item?.data ?? []).map((one) => one.id.record_id)
+    if (ids.length) console.log(`left by an earlier run, not deleted (${process.argv[1]}): ${ids.join(" ")}`)' "$object"
 }
-# Notes and tasks on the run's deal, found by the deal: deleting a deal is not known to delete them.
-sweep_activities() {
-  local deal_id=$1
-  { "${cli[@]}" live api notes-list --parent-object deals --parent-record-id "$deal_id" --json 2>/dev/null |
-    node -e 'for (const one of JSON.parse(require("fs").readFileSync(0, "utf8")).item?.data ?? []) console.log(one.id.note_id)' |
-    while read -r id; do
-      "${cli[@]}" live api notes-delete --note-id "$id" --yes --json >/dev/null 2>&1 || true
-    done; } || true
-  { "${cli[@]}" live api tasks-list --linked-object deals --linked-record-id "$deal_id" --json 2>/dev/null |
-    node -e 'for (const one of JSON.parse(require("fs").readFileSync(0, "utf8")).item?.data ?? []) console.log(one.id.task_id)' |
-    while read -r id; do
-      "${cli[@]}" live api tasks-delete --task-id "$id" --yes --json >/dev/null 2>&1 || true
-    done; } || true
-  { "${cli[@]}" live api meetings-list --linked-object deals --linked-record-id "$deal_id" --json 2>/dev/null |
-    node -e 'for (const one of JSON.parse(require("fs").readFileSync(0, "utf8")).item?.data ?? []) console.log(one.id.meeting_id)' |
-    while read -r id; do
-      "${cli[@]}" live api meetings-delete --meeting-id "$id" --yes --json >/dev/null 2>&1 || true
-    done; } || true
-}
-deal_id=""
-# A run that passed deleted its records and signed out, so only a failed one sweeps.
+leftovers deals '{"name":{"$contains":"WireCat live test"}}'
+leftovers people '{"email_addresses":{"email_address":{"$starts_with":"live-"}}}'
+# A run that passed deleted its records and signed out, so only a failed one cleans up.
 passed=""
 cleanup() {
   if [ -z "$passed" ]; then
-    [ -n "$deal_id" ] && sweep_activities "$deal_id"
-    sweep deals "{\"name\":{\"\$contains\":\"$stamp\"}}" || true
-    sweep people "{\"email_addresses\":\"live-$stamp@example.com\"}" || true
+    [ -z "$made_note" ] || "${cli[@]}" live api notes-delete --note-id "$made_note" --yes --json >/dev/null 2>&1 ||
+      echo "live: left note $made_note" >&2
+    [ -z "$made_task" ] || "${cli[@]}" live api tasks-delete --task-id "$made_task" --yes --json >/dev/null 2>&1 ||
+      echo "live: left task $made_task" >&2
+    [ -z "$made_meeting" ] ||
+      "${cli[@]}" live api meetings-delete --meeting-id "$made_meeting" --yes --json >/dev/null 2>&1 ||
+      echo "live: left meeting $made_meeting" >&2
+    [ -z "$made_person" ] ||
+      "${cli[@]}" live api objects-records-delete --object people --record-id "$made_person" --yes --json \
+        >/dev/null 2>&1 || echo "live: left person $made_person" >&2
+    [ -z "$deal_id" ] ||
+      "${cli[@]}" live api objects-records-delete --object deals --record-id "$deal_id" --yes --json \
+        >/dev/null 2>&1 || echo "live: left deal $deal_id" >&2
   fi
   "${cli[@]}" live session end --json >/dev/null 2>&1 || true
   rm -rf "$work"
@@ -179,13 +171,17 @@ activities="notes and tasks not checked: the token lacks note:read-write or task
 if note_out=$("${cli[@]}" live activities create comment --subject "$deal" --text "WireCat live test $stamp" \
   --yes --json 2>&1); then
   note=$(printf '%s' "$note_out" | field item.activity.external_id)
+  made_note=${note#note:}
   "${cli[@]}" live activities create task --subject "$deal" --title "WireCat live test $stamp" \
     --due "$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)" --yes --json >"$work/made-task.json"
   task=$(field item.activity.external_id <"$work/made-task.json")
+  made_task=${task#task:}
   "${cli[@]}" live activities close "$task" --yes --json >"$work/done-task.json"
   [ "$(field item.activity.done <"$work/done-task.json")" = "true" ] || { echo "live: the task was not marked done" >&2; exit 1; }
-  "${cli[@]}" live api notes-delete --note-id "${note#note:}" --yes --json >/dev/null
-  "${cli[@]}" live api tasks-delete --task-id "${task#task:}" --yes --json >/dev/null
+  "${cli[@]}" live api notes-delete --note-id "$made_note" --yes --json >/dev/null
+  made_note=""
+  "${cli[@]}" live api tasks-delete --task-id "$made_task" --yes --json >/dev/null
+  made_task=""
   left=$( { "${cli[@]}" live api notes-list --parent-object deals --parent-record-id "$deal_id" --json
     "${cli[@]}" live api tasks-list --linked-object deals --linked-record-id "$deal_id" --json; } |
     node -e 'const text = require("fs").readFileSync(0, "utf8"); console.log((text.match(/"(note|task)_id"/g) ?? []).length)')
@@ -210,6 +206,7 @@ meeting_body="{\"data\":{\"title\":\"WireCat live test $stamp\",\"description\":
   \"linked_records\":[{\"object\":\"deals\",\"record_id\":\"$deal_id\"}]}}"
 if meeting_out=$("${cli[@]}" live api meetings-create --body "$meeting_body" --yes --json 2>&1) &&
   meeting_id=$(printf '%s' "$meeting_out" | field item.result.data.id.meeting_id) &&
+  made_meeting=$meeting_id &&
   "${cli[@]}" live api meetings-call-recordings-create --meeting-id "$meeting_id" --yes --json --body \
     "{\"data\":{\"transcript\":[{\"speech\":\"The $said kitchen starts in May\",\"start_time\":0,\"end_time\":3,
     \"speaker\":{\"name\":\"WireCat live test\"}}]}}" >/dev/null 2>"$work/recording.err"; then
@@ -229,6 +226,7 @@ if meeting_out=$("${cli[@]}" live api meetings-create --body "$meeting_body" --y
     meetings="a meeting with a recorded call made and deleted, its sync not checked: the activities setting is the owner's"
   fi
   "${cli[@]}" live api meetings-delete --meeting-id "$meeting_id" --yes --json >/dev/null
+  made_meeting=""
 elif ! printf '%s%s' "$meeting_out" "$(cat "$work/recording.err" 2>/dev/null)" | grep -q "scope"; then
   echo "live: a meeting with a recorded call could not be made: ${meeting_out:0:300}" >&2
   exit 1
@@ -238,12 +236,15 @@ echo "meetings: $meetings"
 "${cli[@]}" live people create --first-name WireCat --last-name "Live test $stamp" \
   --email "live-$stamp@example.com" --yes --json >"$work/made-person.json"
 person=$(field item.person.id <"$work/made-person.json")
+made_person=$person
 "${cli[@]}" live people update "$person" --first-name Wirecat --phone +34600000001 --yes --json >"$work/person-read.json"
 # One word is a first name alone: Attio takes a name only with all three parts.
 "${cli[@]}" live people update "$person" --name Wirecat --yes --json >/dev/null
 "${cli[@]}" live api objects-records-delete --object people --record-id "$person" --yes --json >/dev/null
+made_person=""
 
 "${cli[@]}" live deals delete "$deal" --yes --json >/dev/null
+deal_id=""
 node -e '
   const fs = require("fs")
   const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"))
