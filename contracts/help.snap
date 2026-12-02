@@ -3,25 +3,35 @@ attio — Attio CRM: deals, people and companies for you and your AI agent
 Usage: attio <profile> <command> [options]
 Account commands start with your profile, a name you choose; none is ever assumed.
 
-Works with:
-  tg                      Telegram in the same local store: search, review and tasks offline
-  max                     MAX in the same local store: search, review and tasks offline
-  wa                      WhatsApp in the same local store: search, review and tasks offline
-  zm                      Zoom meetings: transcripts and summaries, searchable with your other WireCat data
-  drive                   Google Drive and Docs as local text, searchable with your other WireCat data
-  gcal                    Google Calendar events, searchable with your other WireCat data
-  wcat context <person>   one person across messengers, mail, notes and meetings
-  files                   notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
-  mail                    IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
-  b24                     Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
-  amo                     amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
-  pbx                     Asterisk PBX calls and recordings, searchable with your other WireCat data
-  notion                  Notion pages and databases as local text, searchable with your other WireCat data
-  ydisk                   Yandex Disk folders as local text, searchable with your other WireCat data
-  wordpress               WordPress posts and pages, searchable with your other WireCat data
-  linear                  Linear issues and projects, searchable with your other WireCat data
+What you can do:
+  sync                        copy your deals with their people and companies; the next sync takes the changes
+  deals list status:open      open deals with stage, amount and owner, from the store, offline
+  search all "kitchen"        stored deals beside your other WireCat tools' data
+  people list anna            people read live from Attio, by words in their name or e-mail
+  changes list "at>=7d"       deals made, moved, won and lost this week
+  deals move deal:12 <stage>  move a deal in Attio; it asks first at a terminal
+  api notes-list --limit 5    any operation of Attio's API, one command per operation
 
-Next:         attio session list  your profiles and their logged-in accounts
-              attio commands      every command, by section
-              attio help options  output, offline, timeouts, dry run
-For agents:   attio skill show    rules and the discovery loop
+Works with:
+  tg                          Telegram in the same local store: search, review and tasks offline
+  max                         MAX in the same local store: search, review and tasks offline
+  wa                          WhatsApp in the same local store: search, review and tasks offline
+  zm                          Zoom meetings: transcripts and summaries, searchable with your other WireCat data
+  drive                       Google Drive and Docs as local text, searchable with your other WireCat data
+  gcal                        Google Calendar events, searchable with your other WireCat data
+  wcat context <person>       one person across messengers, mail, notes and meetings
+  files                       notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
+  mail                        IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
+  b24                         Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
+  amo                         amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
+  pbx                         Asterisk PBX calls and recordings, searchable with your other WireCat data
+  notion                      Notion pages and databases as local text, searchable with your other WireCat data
+  ydisk                       Yandex Disk folders as local text, searchable with your other WireCat data
+  wordpress                   WordPress posts and pages, searchable with your other WireCat data
+  linear                      Linear issues and projects, searchable with your other WireCat data
+
+Start here:   attio work session start  (any profile name works)
+              attio session list        your profiles and their logged-in accounts
+Next:         attio commands            every command, by section
+              attio help options        output, offline, timeouts, dry run
+For agents:   attio skill show          rules and the discovery loop
