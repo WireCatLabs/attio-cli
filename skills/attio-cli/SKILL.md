@@ -1,6 +1,10 @@
 ---
 name: attio-cli
-description: Use attio to read and change an Attio workspace's CRM - deals, the pipeline and its stages, people, companies, members, notes and tasks - with the owner's profile; deals sync into the local WireCat store. Use when the owner asks how a deal stands, what is open, what changed or who a client is in Attio, asks to change a deal or a person or add a note or task, or to call an Attio API operation.
+description: >-
+  Attio CRM through attio, with the owner's profile: sync deals into the local WireCat store, change a deal or
+  person, add a note or task, call an Attio API operation, and set attio up. To read how a deal stands, what is open,
+  who a client is or what was said (even when the question names Attio), start with `wcat search all`; attio's own
+  search and reads are the fallback when wcat is not installed.
 metadata:
   openclaw:
     requires:
@@ -20,7 +24,7 @@ One call, one action: run it, read the answer, stop.
 > notes and every other source, and finds a deal by the words of its notes and tasks too, and by their meaning once
 > `attio <profile> sync --embed` has run; read a hit with what it prints. Use `attio` to bring deals in (`sync`) and to
 > act (create, move, close, add a note or a task); its custom fields are searched only by `attio`. `attio`'s own search
-> is the fallback when `wcat` is not installed (`command -v wcat` prints nothing).
+> and reads are the fallback when `wcat` is not installed (`command -v wcat` prints nothing).
 
 ## The profile
 
@@ -32,9 +36,9 @@ profiles in `details.profiles`. Never pick one for the owner: ask, unless the ta
 `deals`, `pipelines`, `fields`, `changes` and `search all` read the local store, offline too; `people`,
 `organizations` and `users` ask Attio on every read. The ids below are made up.
 
-1. `attio work store status --json`: how old the copy is. If it is old, `attio work sync`.
-2. What was said, promised or complained about: `wcat search all "<the question in plain words>" --json` (without wcat,
-   `attio work search all`) finds deals by the meaning of their notes and tasks once `sync --embed` has run.
+1. `wcat search all '<a few key words>' --compact`; open deals: `wcat deals list status:open`; one deal or client:
+   `wcat deals context <ref> --brief`, `wcat search people <name>`. Without wcat: `attio work search all`, steps 4-6.
+2. `attio work store status --json`: how old the copy is. If it is old, `attio work sync`.
 3. What changed: `attio work changes list "at>=7d" --json`; the board: `attio work pipelines show Deals --json`.
 4. A list: `attio work deals list status:open --json=ref,title,stage,amount,currency`.
 5. One deal with its company, people and owner: `attio work deals show deal:12 --json`.

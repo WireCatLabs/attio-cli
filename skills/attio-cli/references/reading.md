@@ -39,6 +39,8 @@ Without it, or for a note on no kept deal, read them through `api notes-list`, `
 - It also corrects a misspelt name or one typed in the other script and lists near-duplicate names after the exact
   ones (`match: corrected`): check those before you answer from the first hit.
 - Read every note through `api` only when that search finds nothing.
+- **A deal or a client with wcat:** `wcat deals list status:open`, `wcat deals context <ref> --brief` and
+  `wcat search people <name>` read the synced copy; pass the ref a hit printed. Without wcat, the commands below.
 
 ## Client data
 
