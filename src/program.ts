@@ -61,6 +61,19 @@ export const definition = (): ProgramDefinition => ({
   app: IDENTITY,
   // The whole object: cli-core refuses a command by its key only when it gets the permission table too.
   configuration,
+  firstScreen: {
+    pitch: "Attio CRM: deals, people and companies for you and your AI agent",
+    can: [
+      { command: "sync", does: "copy your deals with their people and companies; the next sync takes the changes" },
+      { command: "deals list status:open", does: "open deals with stage, amount and owner, from the store, offline" },
+      { command: 'search all "kitchen"', does: "stored deals beside your other WireCat tools' data" },
+      { command: "people list anna", does: "people read live from Attio, by words in their name or e-mail" },
+      { command: 'changes list "at>=7d"', does: "deals made, moved, won and lost this week" },
+      { command: "deals move deal:12 <stage>", does: "move a deal in Attio; it asks first at a terminal" },
+      { command: "api notes-list --limit 5", does: "any operation of Attio's API, one command per operation" },
+    ],
+    start: `${IDENTITY.command} work session start`,
+  },
   commands: () => [
     commandsCommand(IDENTITY),
     sessionCommand(),
