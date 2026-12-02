@@ -32,10 +32,10 @@ Without it, or for a note on no kept deal, read them through `api notes-list`, `
 
 ## By meaning
 
-- **Ask by meaning before reading every note.** "Who complained the launch slipped" or "who got a cheaper offer" is
-  one `search all "<the question in plain words>" --json`: with the `activities` setting on, it finds deals by what
-  their notes and tasks mean, in any language, once `sync --embed` has built their vectors (it says so when they are
-  missing; run it again while it offers to).
+- **Ask by meaning before reading every note.** "Who complained the launch slipped" or "who got a cheaper offer" is one
+  `wcat search all "<the question in plain words>" --json` (without wcat, `attio <profile> search all`): with the
+  `activities` setting on, it finds deals by what their notes and tasks mean, in any language, once `sync --embed` has
+  built their vectors (it says so when they are missing; run it again while it offers to).
 - It also corrects a misspelt name or one typed in the other script and lists near-duplicate names after the exact
   ones (`match: corrected`): check those before you answer from the first hit.
 - Read every note through `api` only when that search finds nothing.
