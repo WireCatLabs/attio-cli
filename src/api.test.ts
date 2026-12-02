@@ -104,9 +104,10 @@ it.each(API.manifest.operations.map((operation) => [operation.command, operation
     writeFileSync(upload, new Uint8Array([0x89, 0x50, 0x4e, 0x47]))
     withPermissions({ api: "allow", ...Object.fromEntries(deleteKeys.map((key) => [key, "allow"])) })
     const service = fake()
+    // cli-core reads any --timezone as the answer's IANA zone, so the sample string would be refused.
     const options = operation.parameters.flatMap((parameter) => [
       `--${apiFlagOf(parameter.name)}`,
-      String(sampleOf(parameter.schema, definitions)),
+      parameter.name === "timezone" ? "Europe/Madrid" : String(sampleOf(parameter.schema, definitions)),
     ])
     const body = operation.request?.schema
       ? sampleOf({ type: "ref", ref: operation.request.schema }, definitions)
