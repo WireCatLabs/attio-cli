@@ -2,6 +2,48 @@
 
 Notable changes to `@wirecat/attio-cli`. One section per version, newest first.
 
+## 0.11.2 — 03.12.2026
+
+### Added
+
+- **`search all --quick`** finds words and word starts only, for typing as you go: no meaning, no typo fixes, and it
+  writes nothing. Built on @wirecat/cli-core 3.6.0 and @wirecat/cli-base 3.1.4 (were 3.4.1 and 2.1.0).
+
+### Fixed
+
+- **Times show in your own time zone, with the offset**, such as `2026-01-15 00:30 +01:00`, not in UTC with no mark.
+  A `--json` answer keeps every UTC field and adds `<field>_local` beside it, with the zone in `meta.timezone`. A
+  `--compact` row prints the whole date with its year and offset. Built on @wirecat/cli-core 3.9.0 and
+  @wirecat/cli-base 3.2.1 (were 3.6.0 and 3.1.4).
+- **The first `--help` screen points agents to `attio skill show` first** and replaces the list of other WireCat tools
+  with one `wcat search all` line and `wcat --help`.
+- **A long API group's skill reference opens with a list of its commands**, so an agent finds the one it needs
+  before it reads the whole page.
+- **A search never writes to the local store**, so a store this CLI may not write is searched too. A command that
+  writes indexes what it stored when it closes the store.
+- **`session end` after `session start --credential-storage file` deletes `credentials.json`** when it held the last
+  sign-in. It was left behind as `{}`. A file that still holds another profile's sign-in is kept.
+- **The release checks keep passing after 2026-12-11.** cli-base 2.x's audit named shared differences due on
+  2026-11-27, which cli-base 3.1.4 has reviewed.
+- **The skill sends "find a deal by what its notes say" to `wcat search all`.** It said wcat matches CRM records by
+  title only; wcat finds a deal by the words of its activities too, and by their meaning once
+  `attio <profile> sync --embed` has built their vectors. `attio`'s own `search all` stays the fallback without wcat, and
+  the CRM's custom fields are searched only by `attio`.
+- **The skill sends every read of the synced CRM to `wcat` first.** An agent picks one skill by its description, and
+  the old one claimed every Attio question for `attio`. The description now keeps `attio` for syncing, changing
+  records, the API and setup, and sends "how does a deal stand, what is open, who is this client, what was said" to
+  `wcat search all`, `wcat deals list` and `wcat deals context`. `attio`'s own search and reads stay the fallback
+  without wcat.
+- **The agent skill is a short core that sends searches to `wcat` first.** `SKILL.md` keeps what attio does, the
+  profile rule, the usual read in six steps, the write boundaries and the mistakes agents made in tests; the detail
+  moved to new `references/reading.md`, `writing.md` and `setup.md`. It says `wcat search all` searches the CRM
+  together with mail, chats and notes, and that `attio`'s own `search all` is the one that finds deals by what their
+  notes and tasks mean.
+- **`attio --help` shows what you can do and where to start**, as the other CRM tools do: seven tasks and
+  `attio work session start`.
+- **`attio api` says why Attio refused a call.** Attio answers the same status for a missing scope, a plan and a used-up
+  quota. The error now says which one it is.
+
 ## 0.11.1 — 30.11.2026
 
 ### Security

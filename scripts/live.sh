@@ -227,9 +227,22 @@ if meeting_out=$("${cli[@]}" live api meetings-create --body "$meeting_body" --y
   fi
   "${cli[@]}" live api meetings-delete --meeting-id "$meeting_id" --yes --json >/dev/null
   made_meeting=""
-elif ! printf '%s%s' "$meeting_out" "$(cat "$work/recording.err" 2>/dev/null)" | grep -q "scope"; then
-  echo "live: a meeting with a recorded call could not be made: ${meeting_out:0:300}" >&2
-  exit 1
+else
+  refused=$(printf '%s%s' "$meeting_out" "$(cat "$work/recording.err" 2>/dev/null)")
+  # The workspace's plan and its call recording quota are the owner's, as the scopes are: told, not failed.
+  case $refused in
+  *"used up its quota"* | *"plan does not include"*)
+    meetings="meetings not checked: Attio refused the call recording by the workspace's plan or quota" ;;
+  *scope*) ;;
+  *)
+    echo "live: a meeting with a recorded call could not be made: ${meeting_out:0:300}" >&2
+    echo "live: the call recording answered: $(head -c 600 "$work/recording.err" 2>/dev/null)" >&2
+    exit 1 ;;
+  esac
+  if [ -n "$made_meeting" ]; then
+    "${cli[@]}" live api meetings-delete --meeting-id "$made_meeting" --yes --json >/dev/null
+    made_meeting=""
+  fi
 fi
 echo "meetings: $meetings"
 
