@@ -229,6 +229,7 @@ if meeting_out=$("${cli[@]}" live api meetings-create --body "$meeting_body" --y
   made_meeting=""
 elif ! printf '%s%s' "$meeting_out" "$(cat "$work/recording.err" 2>/dev/null)" | grep -q "scope"; then
   echo "live: a meeting with a recorded call could not be made: ${meeting_out:0:300}" >&2
+  echo "live: the call recording answered: $(head -c 600 "$work/recording.err" 2>/dev/null)" >&2
   exit 1
 fi
 echo "meetings: $meetings"

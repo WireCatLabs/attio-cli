@@ -4,6 +4,7 @@ import type { Command } from "commander"
 import { API, configuration } from "../config.js"
 import { contextOf, PACE, type ServiceEnvironment, tokenOf } from "../context.js"
 import { DESKTOP, IDENTITY } from "../identity.js"
+import { refusalOf } from "../refusal.js"
 
 /** The service's hosts and nothing else (WC-CMD-32), over the test's fake when it gives one. */
 export const serviceFetch = (environment: ServiceEnvironment) => hostsFetch(DESKTOP.hosts, environment.fetch)
@@ -23,6 +24,7 @@ export const apiCommand = (): Command =>
       const { environment, env, profile } = contextOf(command)
       return retrying(serviceFetch(environment), { pacer: new Pacer(pacePathFor(IDENTITY, profile, env), PACE) })
     },
+    failure: refusalOf,
     token: tokenOf,
     schemas: () => import("../generated/schemas.js").then((module) => module.schemas),
     definitions: () => import("../generated/definitions.js").then((module) => module.definitions),
