@@ -2,6 +2,13 @@
 
 Notable changes to `@wirecat/attio-cli`. One section per version, newest first.
 
+## 0.11.4 — 04.12.2026
+
+### Added
+
+- `activities create --text-file <path>` reads a comment's text from a file or stdin (`-`), so WireCat recording rules
+  hand it over without the command line (cli-core 3.12.10).
+
 ## 0.11.3 — 04.12.2026
 
 ### Fixed
