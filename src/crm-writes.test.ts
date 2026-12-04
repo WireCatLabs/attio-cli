@@ -71,7 +71,8 @@ const synced = async () => {
   }
   await runCli(["personal", "session", "start", "--json"], { keyring, service, stdin: FAKE_MANIFEST_TOKEN })
   expect((await runCli(["personal", "sync", "--json"], { keyring, service })).code).toBe(0)
-  const attio = (args: string[]) => runCli(["personal", ...args, "--json"], { keyring, service })
+  const attio = (args: string[], stdin?: string) =>
+    runCli(["personal", ...args, "--json"], { keyring, service, ...(stdin === undefined ? {} : { stdin }) })
   const pipelines = (await attio(["pipelines", "list"])).json().items as {
     stages: { name: string; outcome: string }[]
   }[]
@@ -276,6 +277,22 @@ it("a note and a task go on a deal, each asking first, and the task is marked do
   const listed = await attio(["activities", "list", "--limit", "5"])
   expect(listed.code, listed.err).toBe(0)
   expect(listed.json()).toMatchObject({ items: [] })
+})
+
+it("a note's text read from stdin with --text-file - reaches Attio", async () => {
+  const { attio, open } = await synced()
+  const made = await attio(["deals", "create", "--title", "Example deal", "--stage", String(open[0]), "--yes"])
+  const { ref, external_id: id } = (made.json() as { item: { deal: { ref: string; external_id: string } } }).item.deal
+  notesAndTasks.length = 0
+  const note = await attio(
+    ["activities", "create", "comment", "--subject", ref, "--text-file", "-", "--yes"],
+    "Summary of the call\nnext step: send the offer",
+  )
+  expect(note.code, note.err).toBe(0)
+  expect(notesAndTasks.at(-1)).toMatchObject({
+    path: "/v2/notes",
+    body: { data: { parent_record_id: id, content: "Summary of the call\nnext step: send the offer" } },
+  })
 })
 
 it("a note on two records, or a note marked done, is refused before anything is sent", async () => {
