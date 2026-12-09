@@ -27,10 +27,11 @@ export const DESKTOP = {
   syncs: "your deals and their clients",
   mcpPort: 8759,
   signIn: {
-    gives: "Lets your agent read your Attio deals, people and companies and call the Attio API.",
+    gives: "Lets your agent read and change your Attio deals, people and companies and call the Attio API.",
     asks:
-      "An access token: in Attio, Workspace settings → Developers → New access token, with read access to records, " +
-      "object configuration and user management. Only a workspace admin can make one.",
+      "An access token: in Attio, Workspace settings → Developers → New access token, with read-write on records, " +
+      "notes and tasks and read on object configuration and user management. Only an admin can make one. For read " +
+      "only, give read scopes alone or turn writes off.",
     methods: [
       { id: "token", label: "Attio access token", words: ["{profile}", "session", "start", "--json"], stdin: true },
     ],

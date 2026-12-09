@@ -67,8 +67,10 @@ attio work api objects-records-delete --object deals --record-id 0d7d1c2e-0000-4
 
 The record id above is invented. Any of these keeps writes yours:
 
-- **Read scopes on the token.** Make the token with only the three read scopes from [install](installation.md).
-  Attio itself then refuses every write.
+- **The write switch.** `attio config set writes off` refuses every write of `attio`, on every profile. Turning it
+  back on works only from a terminal or WireCat Desktop, never from an agent.
+- **Read scopes on the token.** Make the token with `:read` in place of each `:read-write` from
+  [install](installation.md). Attio itself then refuses every write.
 - **`api` at `readonly`.** `attio work config set permissions.api readonly`. Every read still works, and every write
   is refused: the deal and person commands send through the same operations.
 - **No deletes.** `attio work config set permissions.attio.delete deny` stops every delete and leaves other writes as

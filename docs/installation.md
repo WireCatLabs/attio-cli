@@ -56,22 +56,23 @@ Attio describes these steps on its help page,
 1. In Attio, open the menu next to your workspace name and choose **Workspace settings**.
 2. Open the **Developers** tab.
 3. Click **+ New access token** and give it a name, such as `WireCat`.
-4. Under **Scopes**, give it read access to records, object configuration and user management:
+4. Under **Scopes**, give it read and write access to records, notes and tasks, and read access to object
+   configuration and user management:
 
    | Scope | Needed for |
    |---|---|
-   | `record_permission:read` | Deals, people and companies. |
+   | `record_permission:read-write` | Reading and changing deals, people and companies. |
    | `object_configuration:read` | The deal stages and your workspace's own attributes. |
    | `user_management:read` | Workspace members, the owners of deals. |
-   | `note:read` and `task:read` | Only to copy notes and tasks, see [notes and tasks](usage.md#notes-and-tasks-on-a-deal). |
+   | `note:read-write` and `task:read-write` | Copying notes and tasks, adding them and marking a task done, see [notes and tasks](usage.md#notes-and-tasks-on-a-deal). |
    | `meeting:read` and `call_recording:read` | Only to copy meetings and what was said in their calls. |
-   | `record_permission:read-write` | Only to change deals and people. |
-   | `note:read-write` and `task:read-write` | Only to add notes and tasks and mark a task done. |
 
 5. Save, and copy the token Attio shows.
 
-With the read scopes only, the token can read and never change anything in Attio. Attio's tokens do not expire. They
-work until an admin deletes them in the same place.
+`attio` reads and writes by default, and every write asks first. To keep it read only, run
+`attio config set writes off`, or give the token `:read` in place of each `:read-write` above. With read scopes only,
+Attio itself refuses every change. Attio's tokens do not expire. They work until an admin deletes them in the same
+place.
 
 ## Sign in
 
