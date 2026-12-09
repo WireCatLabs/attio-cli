@@ -69,7 +69,7 @@ In [WireCat Desktop](https://wirecat.dev/en/download), add Attio from the tool l
 it asks. Or in a terminal:
 
 ```sh
-npm install -g @wirecat/attio-cli
+pnpm add -g @wirecat/attio-cli   # or: npm install -g @wirecat/attio-cli
 attio skill install                # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw
 attio work session start           # paste your Attio access token
 attio work sync                    # copy your deals and their people and companies
