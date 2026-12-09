@@ -90,8 +90,9 @@ attio work deals show deal:12
 
 It is off until you turn it on, and only you can: an agent is refused. Notes and tasks hold what clients wrote and
 said. Attio cannot list only the notes changed since a time, so each sync reads them all again, and a note or task
-deleted in Attio leaves the copy. The token needs two more scopes, `note:read` and `task:read`. Without one of them the
-sync copies the rest, removes nothing, and says which list it could not read.
+deleted in Attio leaves the copy. The token needs the note and task scopes from
+[install](installation.md#make-an-access-token-in-attio), `note:read-write` and `task:read-write` (`:read` is enough
+for the copy). Without one of them the sync copies the rest, removes nothing, and says which list it could not read.
 
 The same setting copies your Attio meetings, with what was said in their recorded calls, so `search all` finds a deal
 by a word said in a call. Attio links a meeting to the people and companies who took part, and to a deal only when
@@ -112,8 +113,8 @@ attio work activities close task:3f6c0c2e-0000-4000-8000-000000000000
 
 `--subject` takes the reference `deals show` gives (`deal:12`, `person:3`), or `person:crm:<id>` by Attio's id. An
 Attio note is on one record, so a comment takes one `--subject`; a task takes several. A task with no `--owner` is
-assigned to nobody. Attio keeps a task as one text, so `--text` goes under its title. Adding them needs two more
-scopes on the token, `note:read-write` and `task:read-write`.
+assigned to nobody. Attio keeps a task as one text, so `--text` goes under its title. Adding them needs
+`note:read-write` and `task:read-write` on the token.
 
 ## The pipeline
 
@@ -191,9 +192,9 @@ attio work api objects-list                       # the objects in your workspac
 ```
 
 Each operation has its own permission key, such as `api.notes-create`. Writes go through only as far as the token's
-scopes allow: with the three read scopes from [install](installation.md), Attio refuses them. To keep every write
-out of reach on this computer, set `attio work config set permissions.api readonly`. See
-[permissions](permissions.md).
+scopes allow: with read scopes only, Attio refuses them. To keep every write out of reach on this computer, run
+`attio config set writes off`, or `attio work config set permissions.api readonly` for this profile's `api` group.
+See [permissions](permissions.md).
 
 ## Output for scripts
 

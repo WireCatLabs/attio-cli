@@ -29,7 +29,7 @@ attio work session status --check    # asks Attio which workspace the token belo
 | "not signed in" | Run `attio work session start` and paste the token. See [sign in](installation.md#sign-in). |
 | The token is refused, or "not active" | It was deleted in Attio or mistyped. Make a new one ([how](installation.md#make-an-access-token-in-attio)) and run `session start` again. |
 | You cannot find **Developers** in Attio | Only a workspace admin sees it. Ask an admin to make the token. |
-| A command fails with 403, or "missing scope" | The token lacks a scope. Edit it in Workspace settings → Developers, or make a new one, with `record_permission:read`, `object_configuration:read` and `user_management:read`. |
+| A command fails with 403, or "missing scope" | The token lacks a scope. Edit it in Workspace settings → Developers, or make a new one, with the scopes in [install](installation.md#make-an-access-token-in-attio): `record_permission:read-write`, `object_configuration:read`, `user_management:read`, `note:read-write` and `task:read-write`. |
 | `rate_limited` | Attio documents 100 reads and 25 writes a second ([Attio's page](https://docs.attio.com/rest-api/guides/rate-limiting)). Wait a moment and run it again. |
 | `deals list` is empty | Run `attio work sync` first. Deals are read from the copy it makes. |
 | A sync marks no deal deleted and says how many | Attio listed far fewer deals than the copy has. Check the token's rights in Attio, then run `attio work sync --allow-deletions 12` yourself in a terminal, with the number the sync printed. See [sync](usage.md#sync). |

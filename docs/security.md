@@ -32,9 +32,11 @@ forgets it on this computer. To stop it working everywhere, delete it in Attio: 
 ## The token's reach
 
 An Attio access token belongs to the workspace, not to a person, and only a workspace admin can make one. It reads
-every record its scopes allow, not only yours. Give it only the three read scopes from
-[install](installation.md#make-an-access-token-in-attio): then Attio refuses every write made with it, whatever an
-agent asks. Attio's tokens do not expire, so delete one you no longer use.
+every record its scopes allow, not only yours. The scopes in
+[install](installation.md#make-an-access-token-in-attio) let it read and write. For a token that never writes, give
+it `:read` in place of each `:read-write`: then Attio refuses every write made with it, whatever an agent asks.
+`attio config set writes off` does the same on this computer with the token you have. Attio's tokens do not expire,
+so delete one you no longer use.
 
 ## What the copy holds
 

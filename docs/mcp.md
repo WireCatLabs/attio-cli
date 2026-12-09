@@ -58,8 +58,10 @@ Over MCP nobody is at a terminal to answer `ask`, so every write goes ahead, and
 
 Two things stop a write. Use at least one before you add the server:
 
-- **The token's scopes.** A token with only the three read scopes from [install](installation.md) cannot write:
-  Attio refuses it.
+- **The write switch.** `attio config set writes off` refuses every write of `attio` on this computer, for you and
+  for every agent.
+- **The token's scopes.** A token with read scopes only (`:read` in place of each `:read-write` in
+  [install](installation.md)) cannot write: Attio refuses it.
 - **The profile's permissions.** This line keeps every `api` write away from any agent on this profile, and reads
   still work:
 

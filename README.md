@@ -79,9 +79,11 @@ attio work deals list status:open
 `work` is a profile, a name you choose for one Attio workspace. It is the first word of every command that uses an
 account, and none is ever assumed.
 
-**The access token.** In Attio, open Workspace settings → Developers → New access token. Give it read access to
-`record_permission`, `object_configuration` and `user_management`, and copy it. Only a workspace admin can make one.
-`session start` asks for it without showing it, checks it with Attio and keeps it in the system keyring.
+**The access token.** In Attio, open Workspace settings → Developers → New access token. Give it read and write
+access to records, notes and tasks (`record_permission`, `note`, `task`) and read access to `object_configuration` and
+`user_management`, and copy it. Only a workspace admin can make one. `session start` asks for it without showing it,
+checks it with Attio and keeps it in the system keyring. To keep `attio` read only, run `attio config set writes off`,
+or give the token read access only.
 
 You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. `attio doctor` needs no network and shows what is set
 up.
