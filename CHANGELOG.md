@@ -2,6 +2,29 @@
 
 Notable changes to `@wirecat/attio-cli`. One section per version, newest first.
 
+## 0.12.0 — 09.12.2026
+
+### Changed — may break callers
+
+- **`readonly` stops only a change of the service, in the terminal and over MCP alike** (cli-core 3.18 and 3.19). A
+  change that stays on this computer, such as tags, notes or an export, now counts as a read and runs through the MCP
+  read tool. The terminal checks the profile's levels before every command, as MCP does, so `deny` on a key now stops
+  the command in a terminal too.
+- **`mcp add` installs a profile that may write without `--allow-writes`** (cli-core 3.20). It says on stderr how many
+  tools may write and how to turn writes off. `--allow-writes` is still accepted and does nothing.
+
+### Fixed
+
+- **Fewer "database is locked" waits in a store shared with other WireCat tools** (cli-core 3.20.3 and 3.20.4). Store
+  writes hold the write lock for less time, and on a slow disk the write-ahead log is synced outside the lock.
+- **`serve` no longer keeps one CPU core busy** (cli-core 3.19.2).
+- Built on @wirecat/cli-core 3.20.4 and @wirecat/cli-base 3.5.0 (were 3.17.5 and 3.3.1).
+- **The sign-in steps ask for a token that can write.** attio reads and writes by default, but the steps told you to
+  make a token with read scopes only, so an agent could not change a deal even where attio allowed it. The token now
+  gets `record_permission:read-write`, `note:read-write` and `task:read-write` with the two read scopes it had. To keep
+  attio read only, run `attio config set writes off`, or give the token `:read` in place of each `:read-write`. See
+  [installation](docs/installation.md#make-an-access-token-in-attio).
+
 ## 0.11.5 — 08.12.2026
 
 ### Added
