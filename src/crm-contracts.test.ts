@@ -83,7 +83,7 @@ it("sync through this CLI keeps the rows under the account session start checked
   expect(service.signIn.refusals).toEqual([])
 })
 
-it("a sync asks once which member made the token, to link them to you, and not with owner-link off", async () => {
+it("a sync links the member who made the token to you, and asks nothing with owner-link off", async () => {
   const keyring = memoryKeyring()
   const source = crmFake()
   fakes.push(source)
@@ -91,9 +91,12 @@ it("a sync asks once which member made the token, to link them to you, and not w
   let asked = 0
   const service = {
     ...signedIn,
-    fetch: (input: string | URL | Request, init?: RequestInit) => {
-      if (new URL(input instanceof Request ? input.url : input).pathname.endsWith("/v2/self")) asked += 1
-      return signedIn.fetch(input, init)
+    fetch: async (input: string | URL | Request, init?: RequestInit) => {
+      const answer = await signedIn.fetch(input, init)
+      if (!new URL(input instanceof Request ? input.url : input).pathname.endsWith("/v2/self")) return answer
+      asked += 1
+      const body = { ...((await answer.json()) as object), authorized_by_workspace_member_id: "7001" }
+      return new Response(JSON.stringify(body), { status: answer.status, headers: answer.headers })
     },
   }
   await runCli(["personal", "session", "start", "--json"], { keyring, service, stdin: FAKE_MANIFEST_TOKEN })
@@ -102,8 +105,13 @@ it("a sync asks once which member made the token, to link them to you, and not w
   expect(synced.code, synced.err).toBe(0)
   expect(asked).toBe(1)
   expect(synced.out).not.toContain("no CRM user is linked")
+  const { account, store: path } = synced.json().item as { account: string; store: string }
+  const store = await openStore({ path })
+  stores.push(store)
+  const linked = await store.people.personOf({ provider: String(SOURCE?.provider), id: `${account}/user/7001` })
+  expect(linked?.uid).toBeDefined()
+  expect(linked?.uid).toBe((await store.people.owner())?.uid)
 
-  const { account } = synced.json().item as { account: string }
   const off = await runCli(["personal", "config", "set", `crm.attio:${account}.owner-link`, "off", "--json"], {
     keyring,
   })
