@@ -53,6 +53,17 @@ says how many. Check the token's rights in Attio, then let them through yourself
 Each record keeps its current values only. Attio keeps the history of each attribute, and a value that was replaced is
 not copied.
 
+A sync asks Attio which workspace member made the token and links that member to you in WireCat, so the people of your
+own deals count as your contacts, not as strangers. A member that WireCat already joined to someone under another name
+is only proposed as you, not linked. An app's own token names no member, and nothing is linked. When
+the token is a shared or a service one, turn the link off before the first sync:
+
+```sh
+attio work config set crm.attio:0f3c1a2b-0000-4000-8000-000000000000.owner-link off
+```
+
+Only you set it. Turning it off keeps a link made before. A member you separated from yourself is never linked again.
+
 ## Deals
 
 ```sh

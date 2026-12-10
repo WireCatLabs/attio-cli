@@ -83,6 +83,44 @@ it("sync through this CLI keeps the rows under the account session start checked
   expect(service.signIn.refusals).toEqual([])
 })
 
+it("a sync links the member who made the token to you, and asks nothing with owner-link off", async () => {
+  const keyring = memoryKeyring()
+  const source = crmFake()
+  fakes.push(source)
+  const signedIn = signInAndCrm(source)
+  let asked = 0
+  const service = {
+    ...signedIn,
+    fetch: async (input: string | URL | Request, init?: RequestInit) => {
+      const answer = await signedIn.fetch(input, init)
+      if (!new URL(input instanceof Request ? input.url : input).pathname.endsWith("/v2/self")) return answer
+      asked += 1
+      const body = { ...((await answer.json()) as object), authorized_by_workspace_member_id: "7001" }
+      return new Response(JSON.stringify(body), { status: answer.status, headers: answer.headers })
+    },
+  }
+  await runCli(["personal", "session", "start", "--json"], { keyring, service, stdin: FAKE_MANIFEST_TOKEN })
+  asked = 0
+  const synced = await runCli(["personal", "sync", "--json"], { keyring, service })
+  expect(synced.code, synced.err).toBe(0)
+  expect(asked).toBe(1)
+  expect(synced.out).not.toContain("no CRM user is linked")
+  const { account, store: path } = synced.json().item as { account: string; store: string }
+  const store = await openStore({ path })
+  stores.push(store)
+  const linked = await store.people.personOf({ provider: String(SOURCE?.provider), id: `${account}/user/7001` })
+  expect(linked?.uid).toBeDefined()
+  expect(linked?.uid).toBe((await store.people.owner())?.uid)
+
+  const off = await runCli(["personal", "config", "set", `crm.attio:${account}.owner-link`, "off", "--json"], {
+    keyring,
+  })
+  expect(off.code, off.err).toBe(0)
+  asked = 0
+  await runCli(["personal", "sync", "--json"], { keyring, service })
+  expect(asked).toBe(0)
+})
+
 it("a change to Attio asks first: without a terminal it waits for --yes, and nothing is sent", async () => {
   const keyring = memoryKeyring()
   const source = crmFake()
