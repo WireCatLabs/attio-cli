@@ -59,8 +59,12 @@ const open = async (command: Command, { readOnly }: { readOnly: boolean }): Prom
   const sending = { manifest: API.manifest, service: API.service, fetch, token: () => tokenOf(command) }
   const call = serviceApiCall(sending)
   let source: ReturnType<typeof crmSourceFromManifest> | undefined
-  const crm = () => (source ??= crmSourceFromManifest(SOURCE, { api: API.manifest, call, ...HOOK_OPTIONS }))
-  // The member who made the token, asked only when a write names an owner; an app's own token has none.
+  // The sync links the token's member to you (`owner-link`), so the contacts of your own deals are yours.
+  const crm = () =>
+    (source ??= Object.assign(crmSourceFromManifest(SOURCE, { api: API.manifest, call, ...HOOK_OPTIONS }), {
+      signedInUser: self,
+    }))
+  // The member who made the token, asked when a write names an owner and once by a sync; an app's own token has none.
   let member: Promise<string | undefined> | undefined
   const self = () =>
     (member ??= call("getV2Self", { path: {}, query: {}, headers: {}, fields: {} }).then((answer) => {

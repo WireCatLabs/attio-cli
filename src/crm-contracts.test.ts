@@ -83,6 +83,36 @@ it("sync through this CLI keeps the rows under the account session start checked
   expect(service.signIn.refusals).toEqual([])
 })
 
+it("a sync asks once which member made the token, to link them to you, and not with owner-link off", async () => {
+  const keyring = memoryKeyring()
+  const source = crmFake()
+  fakes.push(source)
+  const signedIn = signInAndCrm(source)
+  let asked = 0
+  const service = {
+    ...signedIn,
+    fetch: (input: string | URL | Request, init?: RequestInit) => {
+      if (new URL(input instanceof Request ? input.url : input).pathname.endsWith("/v2/self")) asked += 1
+      return signedIn.fetch(input, init)
+    },
+  }
+  await runCli(["personal", "session", "start", "--json"], { keyring, service, stdin: FAKE_MANIFEST_TOKEN })
+  asked = 0
+  const synced = await runCli(["personal", "sync", "--json"], { keyring, service })
+  expect(synced.code, synced.err).toBe(0)
+  expect(asked).toBe(1)
+  expect(synced.out).not.toContain("no CRM user is linked")
+
+  const { account } = synced.json().item as { account: string }
+  const off = await runCli(["personal", "config", "set", `crm.attio:${account}.owner-link`, "off", "--json"], {
+    keyring,
+  })
+  expect(off.code, off.err).toBe(0)
+  asked = 0
+  await runCli(["personal", "sync", "--json"], { keyring, service })
+  expect(asked).toBe(0)
+})
+
 it("a change to Attio asks first: without a terminal it waits for --yes, and nothing is sent", async () => {
   const keyring = memoryKeyring()
   const source = crmFake()
