@@ -232,7 +232,8 @@ it("copies the company a deal names, with its domain, team and description", asy
     expect.objectContaining({
       externalId: "c1",
       name: "Example Kitchens",
-      url: "example.test",
+      url: "https://app.attio.com/acme/company/c1",
+      website: "example.test",
       people: ["p1"],
       createdAt: Date.parse("2026-01-10T08:00:00.000Z"),
       metadata: { description: { label: "Description", value: "Kitchens for bakeries in Valencia" } },

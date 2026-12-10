@@ -68,7 +68,8 @@ export const SOURCE: Readonly<Record<string, unknown>> & {
       map: {
         externalId: "id.record_id",
         name: "values.name.0.value",
-        url: "values.domains.0.domain",
+        url: "web_url",
+        website: "values.domains.0.domain",
         people: {
           each: "values.team",
           id: "target_record_id",
