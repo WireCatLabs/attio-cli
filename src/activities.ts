@@ -80,8 +80,10 @@ export const ACTIVITIES: CrmManifestActivities = {
           ? []
           : [{ referenced_actor_type: "workspace-member", referenced_actor_id: draft.assignee }],
     }
+    // Read before the write: a failure after it would report a task Attio has as failed, and invite a second one.
+    const objects = await objectsOf(send)
     const { data } = (await send("postV2Tasks", input(body))) as { data: Task }
-    return taskActivity(data, await objectsOf(send))
+    return taskActivity(data, objects)
   },
   async complete(externalId, send) {
     const id = externalId.replace(/^task:/, "")
@@ -90,7 +92,8 @@ export const ACTIVITIES: CrmManifestActivities = {
         reason: "ref.malformed",
         sent: false,
       })
+    const objects = await objectsOf(send)
     const answer = await send("patchV2TasksByTaskId", input({ is_completed: true }, { task_id: id }))
-    return taskActivity((answer as { data: Task }).data, await objectsOf(send))
+    return taskActivity((answer as { data: Task }).data, objects)
   },
 }
