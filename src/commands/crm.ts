@@ -23,6 +23,7 @@ import { API, configuration, permissions } from "../config.js"
 import { contextOf, PACE, tokenOf } from "../context.js"
 import { HOOK_OPTIONS, LIVE, SOURCE } from "../generated/wirecat-config.js"
 import { IDENTITY } from "../identity.js"
+import { refusalOf } from "../refusal.js"
 import { serviceFetch } from "./api.js"
 
 // The account is the one `session start` checked the token against; the store keeps each account's rows apart.
@@ -56,7 +57,13 @@ const open = async (command: Command, { readOnly }: { readOnly: boolean }): Prom
     account: () => accountOf(command),
   })
   const fetch = retrying(serviceFetch(environment), { pacer: new Pacer(pacePathFor(IDENTITY, profile, env), PACE) })
-  const sending = { manifest: API.manifest, service: API.service, fetch, token: () => tokenOf(command) }
+  const sending = {
+    manifest: API.manifest,
+    service: API.service,
+    fetch,
+    failure: refusalOf,
+    token: () => tokenOf(command),
+  }
   const call = serviceApiCall(sending)
   // The member who made the token, asked when a write names an owner and once by a sync; an app's own token has none.
   let member: Promise<string | undefined> | undefined

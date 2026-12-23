@@ -1,3 +1,4 @@
+import { defineReasons } from "@wirecat/cli-base/standards"
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
 import type { AppIdentity } from "@wirecat/cli-core"
 import { VERSION } from "./version.js"
@@ -13,6 +14,16 @@ export const IDENTITY: AppIdentity = {
   issues: "https://github.com/WireCatLabs/attio-cli/issues/new",
   messenger: false,
   contentLanguages: ["en"],
+  errors: {
+    reasons: defineReasons([
+      {
+        reason: "crm.activity-invalid",
+        code: "validation_error",
+        message: "Attio does not keep a note or a task like that",
+        details: [],
+      },
+    ]),
+  },
 }
 
 // What `wcat` and WireCat Desktop show before the tool is installed. The bin passes it to wcatStart before anything

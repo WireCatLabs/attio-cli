@@ -345,6 +345,22 @@ it("reads no meetings, and reports no gap, for a token made for notes and tasks"
   expect(context.gap).not.toHaveBeenCalled()
 })
 
+it.each(["not_found", "permission_error"] as const)(
+  "reads the meetings, on no deal, when the deals answer %s",
+  async (code) => {
+    const live = crmSourceFromManifest(SOURCE, {
+      api: API.manifest,
+      call: async (operation) => {
+        if (operation === "getV2Self") return { active: true, scope: "meeting:read record_permission:read" }
+        if (operation === "postV2ObjectsByObjectRecordsQuery") throw new CliError(code, "deals")
+        return { data: [meeting], pagination: { next_cursor: null } }
+      },
+      ...HOOK_OPTIONS,
+    })
+    expect(await live.activities?.(0, "meetings:")).toMatchObject({ items: [{ externalId: "meeting:mt1" }] })
+  },
+)
+
 it("pages meetings by Attio's cursor and, without call_recording:read, reads no recordings", async () => {
   const asked: { operation: string; cursor: unknown }[] = []
   const live = crmSourceFromManifest(SOURCE, {
@@ -419,4 +435,26 @@ it("reads the notes when the token may not read tasks, and says what it could no
   expect((await live.activities?.(0, undefined, context))?.items).toHaveLength(1)
   expect(await live.activities?.(0, "tasks:0", context)).toEqual({ items: [], hasMore: true, nextCursor: "meetings:" })
   expect(context.gap).toHaveBeenCalledWith(expect.objectContaining({ kind: "activities", scope: "task:read" }))
+})
+
+it("marks a stage archived in Attio, which a close then passes over", async () => {
+  const stage = (id: string, title: string, is_archived: boolean) => ({
+    id: { status_id: id },
+    title,
+    is_archived,
+    celebration_enabled: false,
+  })
+  const live = crmSourceFromManifest(SOURCE, {
+    api: API.manifest,
+    call: async () => ({
+      data: [stage("s0", "Lead", false), stage("s1", "Won (old)", true), stage("s2", "Won", false)],
+    }),
+    ...HOOK_OPTIONS,
+  })
+  const [pipeline] = await live.pipelines("deal")
+  expect(pipeline?.stages.map(({ externalId, archived }) => [externalId, archived === true])).toEqual([
+    ["s0", false],
+    ["s1", true],
+    ["s2", false],
+  ])
 })

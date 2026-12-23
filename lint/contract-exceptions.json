@@ -1,6 +1,6 @@
 [
   {
     "contract": "crmWriteContract",
-    "reason": "The source wirecat.config.ts describes only reads; the CLI mounts no write commands until it has a writer."
+    "reason": "src/crm-contracts.test.ts runs it as crmManifestWriteContract, cli-core's form of it for a manifest CLI, which cli-dev lint does not read as the same contract."
   }
 ]
