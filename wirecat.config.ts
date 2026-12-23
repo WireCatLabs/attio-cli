@@ -128,6 +128,7 @@ export default defineCli({
         stages: {
           each: ".",
           map: { externalId: "id.status_id", name: "title" },
+          archived: "is_archived",
           outcome: { path: "celebration_enabled", won: ["true"] },
         },
       },
