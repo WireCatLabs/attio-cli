@@ -436,3 +436,25 @@ it("reads the notes when the token may not read tasks, and says what it could no
   expect(await live.activities?.(0, "tasks:0", context)).toEqual({ items: [], hasMore: true, nextCursor: "meetings:" })
   expect(context.gap).toHaveBeenCalledWith(expect.objectContaining({ kind: "activities", scope: "task:read" }))
 })
+
+it("marks a stage archived in Attio, which a close then passes over", async () => {
+  const stage = (id: string, title: string, is_archived: boolean) => ({
+    id: { status_id: id },
+    title,
+    is_archived,
+    celebration_enabled: false,
+  })
+  const live = crmSourceFromManifest(SOURCE, {
+    api: API.manifest,
+    call: async () => ({
+      data: [stage("s0", "Lead", false), stage("s1", "Won (old)", true), stage("s2", "Won", false)],
+    }),
+    ...HOOK_OPTIONS,
+  })
+  const [pipeline] = await live.pipelines("deal")
+  expect(pipeline?.stages.map(({ externalId, archived }) => [externalId, archived === true])).toEqual([
+    ["s0", false],
+    ["s1", true],
+    ["s2", false],
+  ])
+})

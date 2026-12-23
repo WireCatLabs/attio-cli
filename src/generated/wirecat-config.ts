@@ -246,6 +246,7 @@ export const SOURCE: Readonly<Record<string, unknown>> & {
           externalId: "id.status_id",
           name: "title",
         },
+        archived: "is_archived",
         outcome: {
           path: "celebration_enabled",
           won: ["true"],
