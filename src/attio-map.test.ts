@@ -345,6 +345,22 @@ it("reads no meetings, and reports no gap, for a token made for notes and tasks"
   expect(context.gap).not.toHaveBeenCalled()
 })
 
+it.each(["not_found", "permission_error"] as const)(
+  "reads the meetings, on no deal, when the deals answer %s",
+  async (code) => {
+    const live = crmSourceFromManifest(SOURCE, {
+      api: API.manifest,
+      call: async (operation) => {
+        if (operation === "getV2Self") return { active: true, scope: "meeting:read record_permission:read" }
+        if (operation === "postV2ObjectsByObjectRecordsQuery") throw new CliError(code, "deals")
+        return { data: [meeting], pagination: { next_cursor: null } }
+      },
+      ...HOOK_OPTIONS,
+    })
+    expect(await live.activities?.(0, "meetings:")).toMatchObject({ items: [{ externalId: "meeting:mt1" }] })
+  },
+)
+
 it("pages meetings by Attio's cursor and, without call_recording:read, reads no recordings", async () => {
   const asked: { operation: string; cursor: unknown }[] = []
   const live = crmSourceFromManifest(SOURCE, {

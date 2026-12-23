@@ -52,7 +52,7 @@ const answerActivity = (path: string, method: string, data: Sent): unknown => {
   return undefined
 }
 
-const synced = async () => {
+const synced = async (refusal: { path?: string } = {}) => {
   const keyring = memoryKeyring()
   const source = crmFake()
   fakes.push(source)
@@ -63,6 +63,10 @@ const synced = async () => {
       const url = new URL(input instanceof Request ? input.url : input)
       const method = init?.method ?? "GET"
       const body = JSON.parse(String(init?.body ?? "null")) as { data?: Sent } | null
+      if (url.pathname === refusal.path)
+        return Promise.resolve(
+          Response.json({ status_code: 403, type: "auth_error", code: "billing_error", message: "x" }, { status: 403 }),
+        )
       const answer = answerActivity(url.pathname, method, body?.data ?? {})
       if (answer === undefined) return crm.fetch(input, init)
       if (method !== "GET") notesAndTasks.push({ path: url.pathname, body })
@@ -317,4 +321,22 @@ it("account remove signs out and keeps or deletes the local copy", async () => {
   const again = await synced()
   const removed = await again.attio(["account", "remove", "--delete-data", "--yes"])
   expect(removed.code, removed.err).toBe(0)
+})
+
+it("a task is not written when the objects its answer names cannot be read, and the refusal says why", async () => {
+  const refusal: { path?: string } = {}
+  const { attio } = await synced(refusal)
+  const [deal] = (await attio(["deals", "list"])).json().items as { ref: string }[]
+  const before = notesAndTasks.length
+  refusal.path = "/v2/objects"
+  for (const args of [
+    ["create", "task", "--subject", String(deal?.ref), "--title", "Example"],
+    ["close", "task:t1"],
+  ]) {
+    const ran = await attio(["activities", ...args, "--yes"])
+    expect(ran.json()).toMatchObject({
+      error: { code: "permission_error", message: expect.stringContaining("plan does not include it") },
+    })
+  }
+  expect(notesAndTasks).toHaveLength(before)
 })

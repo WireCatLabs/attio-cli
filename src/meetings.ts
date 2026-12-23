@@ -1,3 +1,4 @@
+import { isCliError } from "@wirecat/cli-base"
 import type { CrmActivity, CrmCallContext, CrmKind, CrmManifestActivities } from "@wirecat/cli-core"
 import { KINDS, member } from "./links.js"
 
@@ -97,7 +98,11 @@ export const meetingsPage = async (send: Send, cursor: string, run: MeetingsRun,
   if (!scopes.has("meeting:read") && !scopes.has("meeting:read-write"))
     return { items: [], hasMore: false, listedAll: true }
   const recordings = scopes.has("call_recording:read") || scopes.has("call_recording:read-write")
-  run.dealsOf ??= dealsByContact(send, context)
+  // A workspace with the Deals object off, or a token that may not read it: the meetings go on no deal.
+  run.dealsOf ??= dealsByContact(send, context).catch((error: unknown) => {
+    if (isCliError(error) && (error.code === "not_found" || error.code === "permission_error")) return new Map()
+    throw error
+  })
   const dealsOf = await run.dealsOf
   context?.spend()
   const page = (await send("getV2Meetings", {
